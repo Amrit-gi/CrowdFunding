@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Web3Modal from "web3modal";
 import { ethers } from "ethers";
 
@@ -20,32 +20,55 @@ export const CrowdFundingProvider = ({ children }) => {
 
   // CREATE CAMPAIGN
   const createCampaign = async (campaign) => {
+  console.log("1. createCampaign called");
+
+  try {
     const { title, description, amount, deadline } = campaign;
 
+    console.log("2. Campaign Data:", campaign);
+
     const web3Modal = new Web3Modal();
+
+    console.log("3. Opening wallet...");
+
     const connection = await web3Modal.connect();
 
+    console.log("4. Wallet Connected");
+
     const provider = new ethers.providers.Web3Provider(connection);
+
+    console.log("5. Provider Created");
+
     const signer = provider.getSigner();
+
+    console.log("6. Signer Created");
 
     const contract = fetchContract(signer);
 
-    try {
-      const transaction = await contract.createCampaign(
-        currentAccount,
-        title,
-        description,
-        ethers.utils.parseUnits(amount, 18),
-        Math.floor(new Date(deadline).getTime() / 1000) //  FIXED
-      );
+    console.log("7. Contract Loaded");
 
-      await transaction.wait();
+    const address = await signer.getAddress();
 
-      console.log("Contract call success", transaction);
-    } catch (error) {
-      console.log("Contract call failure", error);
-    }
-  };
+    console.log("Signer Address:", address);
+    console.log("Current Account:", currentAccount);
+
+    const transaction = await contract.createCampaign(
+      address,
+      title,
+      description,
+      ethers.utils.parseUnits(amount, 18),
+      Math.floor(new Date(deadline).getTime() / 1000)
+    );
+
+    console.log("8. Transaction Sent");
+
+    await transaction.wait();
+
+    console.log("9. Campaign Created");
+  } catch (error) {
+    console.error("ERROR:", error);
+  }
+};
 
   // GET ALL CAMPAIGNS
   const getCampaigns = async () => {
@@ -56,6 +79,8 @@ export const CrowdFundingProvider = ({ children }) => {
     const contract = fetchContract(provider);
 
     const campaigns = await contract.getCampaigns();
+
+    console.log("Campaigns from contract:", campaigns);
 
     const parsedCampaigns = campaigns.map((campaign, i) => ({
       owner: campaign.owner,
@@ -155,19 +180,26 @@ export const CrowdFundingProvider = ({ children }) => {
   };
 
   // CONNECT WALLET
-  const connectWallet = async () => {
-    try {
-      if (!window.ethereum) return console.log("Install MetaMask");
+  // CONNECT WALLET
+const connectWallet = async () => {
+  try {
+    if (!window.ethereum) return false;
 
-      const accounts = await window.ethereum.request({
-        method: "eth_requestAccounts",
-      });
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts",
+    });
 
+    if (accounts.length > 0) {
       setCurrentAccount(accounts[0]);
-    } catch (error) {
-      console.log("Error while connecting wallet");
+      return true;
     }
-  };
+
+    return false;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
 
   return (
     <CrowdFundingContext.Provider
@@ -186,3 +218,4 @@ export const CrowdFundingProvider = ({ children }) => {
     </CrowdFundingContext.Provider>
   );
 };
+export default CrowdFundingProvider;

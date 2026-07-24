@@ -5,13 +5,17 @@ const Card = ({ allcampaign, setOpenModel, setDonate, title }) => {
   console.log(allcampaign);
 
   const dayLeft = (deadline) => {
-    const difference =
-      new Date(deadline * 1000).getTime() - Date.now();
+  const today = new Date();
+  const endDate = new Date(deadline * 1000);
 
-    const remainingDays = difference / (1000 * 60 * 60 * 24);
+  // Ignore hours, minutes and seconds
+  today.setHours(0, 0, 0, 0);
+  endDate.setHours(0, 0, 0, 0);
 
-    return remainingDays.toFixed(0);
-  };
+  const difference = endDate.getTime() - today.getTime();
+
+  return Math.max(0, Math.ceil(difference / (1000 * 60 * 60 * 24)));
+};
 
   return (
     <div className="px-4 py-16 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-20">

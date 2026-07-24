@@ -139,7 +139,7 @@ const Hero = ({ titleData, createCampaign }) => {
                         })
                       }
                       required
-                      type="date"
+                      type="datetime-local"
                       className="w-full h-12 px-4 mb-2 border rounded"
                     />
                   </div>

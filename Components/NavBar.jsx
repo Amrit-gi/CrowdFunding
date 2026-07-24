@@ -1,14 +1,18 @@
 "use client";
 
 import React, { useState, useEffect, useContext } from "react";
+import Link from "next/link";
 
 // INTERNAL IMPORT
 import { CrowdFundingContext } from "../Context/CrowdFunding";
 import Logo from "./Logo";
 import Menu from "./Menu";
+import { useRouter } from "next/navigation";
 
 const NavBar = () => {
   const { currentAccount, connectWallet } = useContext(CrowdFundingContext);
+
+  const router = useRouter();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -47,12 +51,12 @@ const NavBar = () => {
             <li>
               {currentAccount ? (
                 <div className="flex items-center space-x-4">
-                  <a
-                    href="/dashboard"
-                    className="inline-flex items-center justify-center h-10 px-5 font-medium tracking-wide text-white transition duration-200 rounded shadow-md bg-green-500 hover:bg-green-600 focus:shadow-outline focus:outline-none"
-                  >
-                    Dashboard
-                  </a>
+                  <Link
+  href="/dashboard"
+  className="inline-flex items-center justify-center w-full h-12 px-6 font-medium tracking-wide text-white transition duration-200 ..."
+>
+  Dashboard
+</Link>
                   <p className="text-white font-semibold cursor-default bg-gray-800 px-4 py-2 rounded">
                     {currentAccount.slice(0, 6)}...
                     {currentAccount.slice(currentAccount.length - 4)}
@@ -60,11 +64,14 @@ const NavBar = () => {
                 </div>
               ) : (
                 <button
-                  onClick={() => connectWallet()}
-                  className="inline-flex items-center justify-center h-12 px-6 font-medium tracking-wide text-white transition duration-200 rounded shadow-md bg-deep-purple-accent-400 hover:bg-deep-purple-accent-700 focus:shadow-outline focus:outline-none background"
-                >
-                  Connect Wallet
-                </button>
+  onClick={async () => {
+    await connectWallet();
+    router.push("/dashboard");
+  }}
+  className="inline-flex items-center justify-center h-12 px-6 font-medium tracking-wide text-white transition duration-200 rounded shadow-md bg-deep-purple-accent-400 hover:bg-deep-purple-accent-700 focus:shadow-outline focus:outline-none background"
+>
+  Dashboard
+</button>
               )}
             </li>
           </ul>
@@ -130,11 +137,14 @@ const NavBar = () => {
                           </div>
                         ) : (
                           <button
-                            onClick={() => connectWallet()}
-                            className="inline-flex items-center background justify-center w-full h-12 px-6 font-medium tracking-wide text-white transition duration-200 rounded shadow-md"
-                          >
-                            Connect Wallet
-                          </button>
+  onClick={async () => {
+    await connectWallet();
+    router.push("/dashboard");
+  }}
+  className="inline-flex items-center justify-center h-12 px-6 font-medium tracking-wide text-white transition duration-200 rounded shadow-md background"
+>
+  Dashboard
+</button>
                         )}
                       </li>
 

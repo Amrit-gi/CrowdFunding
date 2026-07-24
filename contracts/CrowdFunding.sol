@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
-
 pragma solidity ^0.8.9;
 
 contract CrowdFunding {
+
     struct Campaign {
         address owner;
         string title;
@@ -18,10 +18,21 @@ contract CrowdFunding {
 
     uint256 public numberOfCampaigns = 0;
 
-    function createCampaign(address _owner, string memory _title, string memory _description, uint256 _target, uint256 _deadline) public returns (uint256) {
-         Campaign storage campaign = campaigns[numberOfCampaigns];
+    // CREATE CAMPAIGN
+    function createCampaign(
+        address _owner,
+        string memory _title,
+        string memory _description,
+        uint256 _target,
+        uint256 _deadline
+    ) public returns (uint256) {
 
-         require(campaign.deadline < block.timestamp, "The deadline should be a date in the future.");
+        require(
+            _deadline > block.timestamp,
+            "The deadline should be a date in the future."
+        );
+
+        Campaign storage campaign = campaigns[numberOfCampaigns];
 
         campaign.owner = _owner;
         campaign.title = _title;
@@ -32,11 +43,12 @@ contract CrowdFunding {
 
         numberOfCampaigns++;
 
-
-        return numberOfCampaigns -1;
+        return numberOfCampaigns - 1;
     }
 
-     function donateToCampaign(uint256 _id) public payable{
+    // DONATE
+    function donateToCampaign(uint256 _id) public payable {
+
         uint256 amount = msg.value;
 
         Campaign storage campaign = campaigns[_id];
@@ -46,41 +58,36 @@ contract CrowdFunding {
 
         (bool sent,) = payable(campaign.owner).call{value: amount}("");
 
-        if(sent) {
-            campaign.amountCollected = campaign.amountCollected + amount;
-
+        if(sent){
+            campaign.amountCollected += amount;
         }
     }
 
-
-    function getDonators(uint256 _id) view public returns (address[] memory, uint256[] memory) {
-
-        return (campaigns[_id].donators, campaigns[_id].donations);
+    // GET DONATORS
+    function getDonators(uint256 _id)
+        public
+        view
+        returns (address[] memory, uint256[] memory)
+    {
+        return (
+            campaigns[_id].donators,
+            campaigns[_id].donations
+        );
     }
 
-    function getCampaigns() public view returns (Campaign[] memory){
+    // GET ALL CAMPAIGNS
+    function getCampaigns()
+        public
+        view
+        returns (Campaign[] memory)
+    {
         Campaign[] memory allCampaigns = new Campaign[](numberOfCampaigns);
 
-        for(uint i = 0; i < numberOfCampaigns ; i++){
+        for(uint256 i = 0; i < numberOfCampaigns; i++){
             Campaign storage item = campaigns[i];
-
-            allCampaigns[i] = item; 
+            allCampaigns[i] = item;
         }
 
         return allCampaigns;
     }
-
-}    
-
-///transaction conversion
-//authentication level
-//some other wallet
-// block height
-// validation an any level
-//Proper routes
-//restricted the donation from same address
-//due date should be there
-//bidding
-//campaign and the sub campaigns
-//microservices
-//micropayments as tip
+}

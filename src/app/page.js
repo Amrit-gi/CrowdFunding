@@ -25,8 +25,11 @@ const Page = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const allData = await getCampaigns();
-        setAllcampaign(allData);
+      const allData = await getCampaigns();
+
+    console.log("allData:", allData);
+
+    setAllcampaign(allData);
 
         if (currentAccount) {
           const userData = await getUserCampaigns();
@@ -42,6 +45,7 @@ const Page = () => {
 
   const [openModel, setOpenModel] = useState(false);
   const [donateCampaign, setDonateCampaign] = useState(null);
+  console.log("allcampaign state:", allcampaign);
 
   return (
     <>
